@@ -3,80 +3,14 @@ import { useState } from "react";
 import { ProductCard } from "../../components/product";
 import Image from "next/image";
 import { ArrowDownRight } from "lucide-react";
-const samples = [
-  ["Tops", "Sunday Rib Tee", 1199, "Cotton jersey", "Chalk", "#f5f3ed", "tee"],
-  [
-    "Dresses",
-    "Tide Maxi Dress",
-    3990,
-    "Chiffon",
-    "Sea glass",
-    "#b0c9d4",
-    "sky",
-  ],
-  [
-    "Layers",
-    "Atelier Blazer",
-    5490,
-    "Linen blend",
-    "Sand",
-    "#b2805a",
-    "tailor",
-  ],
-  [
-    "Denim",
-    "Indigo Straight",
-    2890,
-    "Cotton denim",
-    "Indigo",
-    "#354455",
-    "jeans",
-  ],
-  [
-    "Dresses",
-    "Cove Mini Dress",
-    2490,
-    "Cotton voile",
-    "Ivory",
-    "#f3efe4",
-    "sunday",
-  ],
-  ["Layers", "Wrap Trench", 6490, "Cotton twill", "Camel", "#ae8254", "wrap"],
-  [
-    "Denim",
-    "Highland Jacket",
-    3690,
-    "Lined denim",
-    "Stonewash",
-    "#93aaba",
-    "jacket",
-  ],
-  [
-    "Tops",
-    "Dune Stripe Knit",
-    1890,
-    "Fine knit",
-    "Ochre",
-    "#b8813a",
-    "stripes",
-  ],
-  [
-    "Dresses",
-    "Riviera Wrap",
-    3290,
-    "Printed voile",
-    "Petal",
-    "#efc0ac",
-    "coast",
-  ],
-] as const;
-const groups = ["All", ...new Set(samples.map((row) => row[0]))];
+import { styles } from "../../lib/styles";
+const groups = ["All", ...new Set(styles.map((row) => row.category))];
 export function DemoEdit() {
   const [group, filter] = useState("All");
   const [q, search] = useState("");
   return (
     <section className="edit selection sample" id="edit">
-      <p className="eyebrow">Client preview · Sample products and prices</p>
+      <p className="eyebrow">The collection</p>
       <h2>
         Summer <i>Edit</i>
       </h2>
@@ -95,53 +29,28 @@ export function DemoEdit() {
         <input
           type="search"
           id="search"
-          aria-label="Search samples"
+          aria-label="Search the collection"
           placeholder="Search the edit"
           value={q}
           onChange={(e) => search(e.target.value)}
         />
       </div>
       <div className="gridlooks">
-        {samples
+        {styles
           .filter(
-            ([category, name, , fabric, colour]) =>
+            ({ category, item }) =>
               (group === "All" || category === group) &&
-              [name, fabric, colour, category]
+              [item.name, item.fabric, item.variants[0].colour, category]
                 .join(" ")
                 .toLowerCase()
                 .includes(q.trim().toLowerCase()),
           )
-          .map(([category, name, rupees, fabric, colour, hex, photo]) => {
-            const pricePaise = rupees * 100;
-            return (
-              <ProductCard
-                key={name}
-                sampleImage={photo}
-                item={{
-                  id: photo,
-                  name,
-                  fabric,
-                  pricePaise,
-                  slug: photo,
-                  variants: (photo === "jeans"
-                    ? ["26", "28", "30", "32"]
-                    : ["XS", "S", "M", "L", "XL"]
-                  ).map((size) => ({
-                    colour,
-                    size,
-                    hex,
-                    pricePaise,
-                    id: photo + size,
-                    available: !(photo === "sky" && size === "XS"),
-                  })),
-                }}
-                category={category}
-              />
-            );
-          })}
+          .map((style) => (
+            <ProductCard key={style.item.id} {...style} />
+          ))}
       </div>
       <div className="noresults">
-        No sample styles match.{" "}
+        No styles match.{" "}
         <button
           onClick={() => {
             filter("All");
@@ -151,7 +60,7 @@ export function DemoEdit() {
           Show all
         </button>
       </div>
-      <div className="postcard">
+      <div className="postcard" id="lookbook">
         <Image
           src="/edit/coast.webp"
           alt="Floral dress on a sunlit jetty"

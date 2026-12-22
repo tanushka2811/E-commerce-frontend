@@ -18,7 +18,14 @@ async function run() {
     await page.goto(base, { timeout: 60000 });
     await page.locator(".product").first().waitFor();
     assert.equal(storeCalls, 1);
-    assert.equal(await page.locator(".product").count(), 2);
+    assert.equal(await page.locator(".product").count(), 9);
+    assert.equal(
+      await page
+        .locator("footer a")
+        .filter({ hasText: /Client preview|Design|Development catalogue/ })
+        .count(),
+      0,
+    );
     assert(!(await page.locator("body").innerText()).includes("Canvas Tote"));
     for (const width of [360, 768, 1440]) {
       await page.setViewportSize({ width, height: 860 });
@@ -44,9 +51,18 @@ async function run() {
     await page.getByLabel("Open bag, 0 items").click();
     await page.getByText("Your bag is empty.").waitFor();
     await page.keyboard.press("Escape");
+    await page.getByLabel("Save Tide Maxi Dress").click();
+    await page.getByLabel("Preview Tide Maxi Dress").click();
+    await page.getByRole("button", { name: "M", exact: true }).click();
+    await page.getByText("Add to bag").click();
+    await page.getByLabel("Increase quantity").click();
+    await page.reload();
+    await page.getByLabel("Open bag, 2 items").click();
+    await page.getByLabel("Remove Tide Maxi Dress").click();
+    await page.keyboard.press("Escape");
     await page.locator("#size").selectOption("M");
     await page.getByRole("button", { name: "Apply" }).click();
-    await page.getByText("1 style").waitFor();
+    await page.getByText("8 styles").waitFor();
     await page.locator("#search").fill("missing");
     await page.getByRole("button", { name: "Apply" }).click();
     await page.getByText("Clear filters").waitFor();
@@ -61,7 +77,7 @@ async function run() {
       } else await route.continue();
     });
     await page.goto(base, { waitUntil: "domcontentloaded" });
-    await page.getByLabel("Loading collection").waitFor();
+    await page.locator("#edit").getByLabel("Loading collection").first().waitFor();
     await page.getByText("Retry store").waitFor();
     await page.getByText("Retry products").waitFor();
     offline = false;

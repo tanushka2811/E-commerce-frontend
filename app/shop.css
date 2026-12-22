@@ -1,0 +1,406 @@
+.announcement a {
+  min-height: 16px;
+}
+header#top {
+  box-shadow: 0 4px 20px #191b1a08;
+}
+.bag-count {
+  font-variant-numeric: tabular-nums;
+}
+.shop-spot {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  left: 73%;
+  top: 55%;
+  padding: 6px 16px 6px 6px;
+  background: #1b201e70;
+  backdrop-filter: blur(12px);
+  border: 1px solid #ffffff70;
+  border-radius: 40px;
+  gap: 12px;
+  font-size: 13px;
+}
+.shop-spot svg {
+  background: var(--paper);
+  color: var(--forest);
+  padding: 6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  transition: transform 0.45s;
+}
+.shop-spot:hover svg {
+  transform: rotate(90deg);
+}
+.shop-spot:hover {
+  opacity: 1;
+  background: var(--forest);
+}
+.lookbook {
+  background: #eeeae0;
+  padding: var(--gutter);
+}
+.looks {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  gap: 18px;
+}
+.looks a {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  align-items: flex-end;
+  justify-content: space-between;
+  min-height: clamp(350px, 39vw, 740px);
+  padding: clamp(16px, 2vw, 44px);
+  color: white;
+  background: var(--forest);
+  font:
+    400 clamp(21px, 2.4vw, 48px)/1.2 "Bodoni Moda Variable",
+    Georgia,
+    serif;
+}
+.looks a:hover {
+  opacity: 1;
+}
+.looks img {
+  object-fit: cover;
+  z-index: -2;
+  transition: transform 1.1s cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+.looks a:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(transparent 40%, #120e09ad);
+}
+.looks small,
+.footer-main strong {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font:
+    500 11px/1.6 "DM Sans Variable",
+    Arial,
+    sans-serif;
+  margin-bottom: 10px;
+}
+.looks svg {
+  flex-shrink: 0;
+  transition: transform 0.45s;
+}
+.looks a:hover img {
+  transform: scale(1.08);
+}
+.looks a:hover svg {
+  transform: translate(4px, -4px);
+}
+.product {
+  position: relative;
+  min-width: 0;
+}
+.product .save-style {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--forest);
+  background: #faf8f3eb;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    transform 0.25s;
+}
+.save-style:hover {
+  transform: scale(1.08);
+}
+.save-style[aria-pressed="true"] {
+  background: var(--forest);
+  color: white;
+}
+.product .line {
+  padding: 5px 0;
+  flex-wrap: wrap;
+}
+.product .line h3 {
+  font-size: clamp(21px, 1.65vw, 34px);
+}
+.product > [data-slot="button"] {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  margin-top: 2px;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.quick-shop:has(.detail-photo) {
+  display: grid;
+  grid-template-columns: 0.95fr 1fr;
+  max-width: min(920px, 94vw);
+  gap: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+}
+.detail-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.detail-info {
+  padding: clamp(24px, 3vw, 48px);
+  align-self: center;
+}
+.detail-info [data-slot="dialog-title"] {
+  margin-bottom: 10px;
+  font-size: 32px;
+}
+.detail-info [data-slot="dialog-description"] {
+  margin-bottom: 24px;
+}
+.add-style,
+.shop-link {
+  width: 100%;
+  margin-top: 18px;
+  background: var(--forest);
+  color: white;
+  justify-content: center;
+  min-height: 48px;
+}
+.drawer[data-slot="sheet-content"] {
+  width: min(92vw, 440px);
+  max-width: none;
+  gap: 18px;
+}
+.drawer > * {
+  flex-shrink: 0;
+}
+.menu-link {
+  font:
+    26px "Bodoni Moda Variable",
+    Georgia,
+    serif;
+  border-bottom: 1px solid var(--line);
+}
+.bag-line {
+  display: flex;
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 18px;
+  font-size: 14px;
+}
+.bag-line img {
+  object-fit: cover;
+  width: 84px;
+  height: 112px;
+}
+.quantity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.quantity button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+}
+.footer-main {
+  align-items: flex-start;
+  gap: 32px;
+}
+.footer-main nav {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+.footer-main nav a,
+.footer-main button {
+  min-height: 40px;
+}
+.footer-main button:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.footer-main strong,
+.footer-main p {
+  color: #c8d0c8;
+}
+.footer-main p {
+  font-size: 15px;
+  margin-top: 18px;
+}
+.footer-base {
+  flex-wrap: wrap;
+}
+@media (max-width: 960px) {
+  .looks {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .looks svg {
+    width: 18px;
+  }
+  header nav {
+    gap: 12px;
+  }
+}
+@media (max-width: 680px) {
+  header#top {
+    grid-template-columns: auto 1fr auto;
+    padding: 0 8px;
+  }
+  header .logo {
+    justify-self: start;
+    font-size: clamp(19px, 5.7vw, 24px);
+  }
+  header .tools {
+    gap: 0;
+  }
+  header .tools svg {
+    width: 19px;
+  }
+  .shop-spot {
+    top: 26%;
+    left: auto;
+    right: 8%;
+    font-size: 11px;
+  }
+  .quick-shop:has(.detail-photo) {
+    display: block;
+    max-height: 92dvh;
+  }
+  .detail-photo {
+    height: 30dvh;
+    object-position: 50% 35%;
+  }
+  .quick-shop > button {
+    background: var(--paper);
+    padding: 8px;
+    border-radius: 50%;
+  }
+  .lookbook {
+    padding-block: 44px;
+  }
+  .looks {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin-right: calc(-1 * var(--gutter));
+    padding-right: var(--gutter);
+  }
+  .looks a {
+    flex: 0 0 83%;
+    scroll-snap-align: start;
+    min-height: 100vw;
+    font-size: 28px;
+  }
+  .footer-main > div {
+    width: 100%;
+  }
+  .footer-main {
+    gap: 32px 16px;
+    justify-content: flex-start;
+  }
+  .footer-main nav {
+    width: calc(50% - 8px);
+  }
+  .footer-base {
+    font-size: 12px;
+    gap: 6px 14px;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes unveil {
+  from {
+    clip-path: inset(0 0 16%);
+    opacity: 0.45;
+  }
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+}
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 #fff0;
+  }
+  40% {
+    box-shadow: 0 0 0 8px #fff5;
+  }
+}
+@keyframes enter-menu {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes enter-panel {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(#top) {
+    scroll-behavior: smooth;
+  }
+  .bag-count,
+  .save-style[aria-pressed="true"] svg,
+  .campaign .cta,
+  .shop-spot {
+    animation: appear 0.5s both;
+  }
+  .shop-spot svg {
+    animation: pulse 2.6s 2;
+  }
+  .drawer[data-state="open"] {
+    animation: enter-panel 0.42s cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+  .menu-panel[data-state="open"] {
+    animation-name: enter-menu;
+  }
+  .quick-shop[data-state="open"] {
+    animation: appear 0.35s both;
+  }
+  @supports (animation-timeline: view()) {
+    .selection h2,
+    .footer-main,
+    .journal,
+    .gridlooks .product,
+    .looks a {
+      animation: appear linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 22%;
+    }
+    .gridlooks .photo,
+    .looks img {
+      animation: unveil linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}

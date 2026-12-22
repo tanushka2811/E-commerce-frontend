@@ -1,7 +1,47 @@
 "use client";
 import Image from "next/image";
-import { ArrowRight, ArrowLeft, ArrowDownRight } from "lucide-react";
+import { ArrowRight, ArrowLeft, ArrowDownRight, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+
+import {
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetTitle,
+  SheetDescription,
+} from "./ui/sheet";
+import { useGetProductsQuery } from "../lib/api";
+import { ProductCard } from "./product";
+import { useShopping } from "./shopping";
+
+function Outfit() {
+  const { panel, open } = useShopping();
+  const visible = panel === "Outfit";
+  const { data, isError } = useGetProductsQuery({}, { skip: !visible });
+  const pieces = data?.items.filter((item) =>
+    ["everyday-tee", "straight-jean"].includes(item.slug),
+  );
+  return (
+    <Sheet open={visible} onOpenChange={(v) => open(v ? "Outfit" : "")}>
+      <SheetTrigger className="shop-spot">
+        <Plus size={19} />
+        Shop the look
+      </SheetTrigger>
+      <SheetContent className="drawer p-6">
+        <SheetTitle>Shop the look</SheetTitle>
+        <SheetDescription>
+          {isError || pieces?.length === 0
+            ? "These pieces are currently unavailable."
+            : "Cotton and denim for summer."}
+        </SheetDescription>
+        {!data && !isError && <p role="status">Loading styles...</p>}
+        {pieces?.map((item) => (
+          <ProductCard key={item.id} item={item} />
+        ))}
+      </SheetContent>
+    </Sheet>
+  );
+}
 
 const slides = [
   {
@@ -29,7 +69,7 @@ const slides = [
     action: "Read our story",
   },
 ];
-export function Campaign() {
+export function Campaign({ demo = false }: { demo?: boolean }) {
   const [index, setIndex] = useState(0);
   const frame = useRef<HTMLElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
@@ -133,6 +173,7 @@ export function Campaign() {
           <ArrowDownRight size={19} />
         </a>
       </div>
+      {index === 0 && !demo && <Outfit />}
       <div className="reel">
         <div className="frames">
           {slides.map((s, i) => (

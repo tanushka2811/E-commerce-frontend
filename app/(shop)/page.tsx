@@ -1,12 +1,12 @@
 import { Suspense } from "react";
-import { Collection, Loading } from "../../components/collection";
+import { Collection, Loading, Lookbook } from "../../components/collection";
 import { Campaign } from "../../components/campaign";
 import { Studio } from "../../components/studio";
 export default function Home() {
   return (
     <main>
       <Campaign />
-      <section className="edit selection" id="edit">
+      <section className="edit selection sample" id="edit">
         <p className="eyebrow">The collection</p>
         <h2>
           Summer <i>Edit</i>
@@ -15,6 +15,7 @@ export default function Home() {
           <Collection />
         </Suspense>
       </section>
+      <Lookbook />
       <Studio />
     </main>
   );

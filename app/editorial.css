@@ -1,4 +1,3 @@
-/* The campaign and navigation share the same photographic backdrop. */
 :root {
   --paper: #faf8f3;
   --forest: #193b33;
@@ -13,13 +12,18 @@
   padding: 8px 12px;
   min-height: 32px;
 }
+html:has(#top) {
+  --header-height: 84px;
+  scroll-padding-top: var(--header-height);
+}
 header#top {
-  height: 84px;
-  position: absolute;
+  height: var(--header-height);
+  position: sticky;
+  top: 0;
   width: 100%;
   z-index: 5;
-  color: #fffdf6;
-  border-color: #ffffff4a;
+  color: var(--forest);
+  background: var(--paper);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   font-size: 14px;
@@ -73,7 +77,7 @@ header + .notice {
 }
 .campaign {
   min-height: 620px;
-  height: clamp(620px, calc(89svh - 32px), 980px);
+  height: clamp(620px, calc(89svh - 32px - var(--header-height)), 980px);
   max-height: 68vw;
   overflow: hidden;
   isolation: isolate;
@@ -114,7 +118,7 @@ header + .notice {
   object-position: 78% 48%;
 }
 .campaign .copy {
-  padding: 44px var(--gutter) 0;
+  padding: 0 var(--gutter);
 }
 .copy .eyebrow {
   display: flex;
@@ -483,11 +487,44 @@ header + .notice {
 .postcard h2 {
   margin-bottom: 0;
 }
-footer {
+.store-footer {
+  display: block;
   height: auto;
-  min-height: 100px;
-  gap: 16px;
+  background: #192c25;
+  color: var(--paper);
+  padding-block: clamp(36px, 5vw, 80px) 16px;
+}
+.footer-main,
+.footer-base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+.footer-main {
+  justify-content: space-between;
+  padding-bottom: 32px;
+}
+.footer-brand {
+  font-size: clamp(40px, 5vw, 84px);
+  font-weight: 600;
+  letter-spacing: -0.065em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.footer-main nav {
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.footer-base {
+  border-top: 1px solid #ffffff40;
+  padding-top: 16px;
   font-size: 13px;
+  color: #dedfd6;
+}
+.footer-base a:last-child {
+  margin-left: auto;
+  gap: 8px;
 }
 @media (max-width: 960px) {
   .sample .gridlooks {
@@ -508,12 +545,14 @@ footer {
   }
 }
 @media (max-width: 680px) {
+  html:has(#top) {
+    --header-height: 68px;
+  }
   header#top {
-    height: 68px;
-    display: flex;
     padding: 0 14px;
   }
   header .logo {
+    margin-left: 0;
     font-size: 23px;
   }
   .announcement {
@@ -522,7 +561,7 @@ footer {
   }
   .campaign {
     min-height: 550px;
-    height: calc(92svh - 32px);
+    height: calc(92svh - 32px - var(--header-height));
     max-height: 860px;
     align-items: end;
   }
@@ -607,10 +646,6 @@ footer {
   .postcard {
     min-height: 360px;
     margin-top: 40px;
-  }
-  footer {
-    padding-block: 20px;
-    gap: 8px 20px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

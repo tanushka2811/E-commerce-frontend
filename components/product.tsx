@@ -1,4 +1,6 @@
 "use client";
+import { Heart } from "lucide-react";
+import { useShopping } from "./shopping";
 import { Tilt } from "./tilt";
 
 import React, { useState } from "react";
@@ -51,9 +53,11 @@ export function ColourSwatch({
 export function SizePicker({
   variants,
   initial = "",
+  onAdd,
 }: {
   variants: VariantOption[];
   initial?: string;
+  onAdd?: (option: VariantOption) => void;
 }) {
   const [colour, setColour] = useState(variants[0].colour);
   const [id, choose] = useState(initial);
@@ -102,16 +106,31 @@ export function SizePicker({
           "Select an available size"
         )}
       </p>
+      {onAdd && (
+        <Button
+          className="add-style"
+          disabled={!current?.available}
+          onClick={() => current && onAdd(current)}
+        >
+          Add to bag
+        </Button>
+      )}
     </div>
   );
 }
-function Details({ slug }: { slug: string }) {
+function Details({
+  slug,
+  onAdd,
+}: {
+  slug: string;
+  onAdd: (option: VariantOption) => void;
+}) {
   const { data, isError, refetch } = useGetProductQuery(slug);
   if (isError) return <Button onClick={() => refetch()}>Retry details</Button>;
   if (!data) return <Skeleton className="h-40" />;
   return (
     <>
-      <SizePicker variants={data.variants} />
+      <SizePicker variants={data.variants} onAdd={onAdd} />
       <Accordion type="single" collapsible>
         <AccordionItem value="care">
           <AccordionTrigger>Fabric, fit & care</AccordionTrigger>
@@ -127,6 +146,9 @@ const images: Record<string, string> = {
   "everyday-tee": "/edit/tee.webp",
   "straight-jean": "/edit/jeans.webp",
 };
+export function productImage(slug: string, sampleImage?: string) {
+  return sampleImage ? "/edit/" + sampleImage + ".webp" : images[slug];
+}
 export function ProductCard({
   item,
   preview = false,
@@ -139,12 +161,28 @@ export function ProductCard({
   category?: string;
 }) {
   const [failed, setFailed] = useState(false);
-  const src = sampleImage
-    ? "/edit/" + sampleImage + ".webp"
-    : images[item.slug];
+  const src = productImage(item.slug, sampleImage);
+  const [visible, show] = useState(false);
+  const shop = useShopping();
+  const liked = shop.saved.some((s) => s.item.id === item.id);
+  function add(option: VariantOption) {
+    shop.change({ item, sampleImage }, option, 1);
+    show(false);
+    shop.open("Your bag");
+  }
   return (
     <article className="product">
-      <Dialog>
+      <Dialog open={visible} onOpenChange={show}>
+        {!preview && (
+          <button
+            className="save-style"
+            aria-pressed={liked}
+            aria-label={"Save " + item.name}
+            onClick={() => shop.toggle({ item, sampleImage })}
+          >
+            <Heart size={19} fill={liked ? "currentColor" : "none"} />
+          </button>
+        )}
         <Tilt>
           <DialogTrigger className="photo" aria-label={"Preview " + item.name}>
             <span className="peek" aria-hidden="true">
@@ -184,18 +222,30 @@ export function ProductCard({
             View sizes
           </Button>
         </DialogTrigger>
-        <DialogContent>
-          <DialogTitle>{item.name}</DialogTitle>
-          <DialogDescription>
-            {sampleImage
-              ? "Client preview - Sample sizes and prices"
-              : "Check colours and available sizes."}
-          </DialogDescription>
-          {preview || sampleImage ? (
-            <SizePicker variants={item.variants} />
-          ) : (
-            <Details slug={item.slug} />
+        <DialogContent className="quick-shop">
+          {src && !failed && !preview && (
+            <Image
+              className="detail-photo"
+              src={src}
+              alt={item.name}
+              width={360}
+              height={480}
+            />
           )}
+          <div className="detail-info">
+            <DialogTitle>{item.name}</DialogTitle>
+            <DialogDescription>
+              {item.fabric} &middot; <Price paise={item.pricePaise} />
+            </DialogDescription>
+            {preview || sampleImage ? (
+              <SizePicker
+                variants={item.variants}
+                onAdd={preview ? undefined : add}
+              />
+            ) : (
+              <Details slug={item.slug} onAdd={add} />
+            )}
+          </div>
         </DialogContent>
       </Dialog>
     </article>
