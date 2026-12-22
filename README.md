@@ -1,36 +1,15 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FORM / 01 storefront
 
-## Getting Started
+Use Node 22 from this folder. Install with npm ci and start Next.js with npm run dev. Open [the storefront](http://localhost:3000).
 
-First, run the development server:
+The homepage works independently. For [development inventory](http://localhost:3000/dev/catalogue) also start the sibling backend in its own terminal. The server reads API_PORT (default 4000) from .env.local or the environment. Keep database settings in backend only.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Run npm run check for lint, type checking, smoke tests and a production build. Run npm start after building. With both dev servers running, npm run test:browser checks the storefront and inventory using Edge. Set BROWSER_CHANNEL=chrome for Chrome.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Campaign preview
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Open /demo for the client presentation. It is a public, noindex page with nine sample looks defined in app/demo/samples.tsx. It never requests customer, inventory or catalogue data. Prices and size choices are examples. The live homepage at / continues to read the published API. Both routes use local editorial images. See PHOTOGRAPHY.md for sources.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Use the frontend folder as the Vercel project root with the Next.js preset. Set NEXT_PUBLIC_API_ORIGIN to the public HTTPS Express origin without /v1 or a trailing slash before building. Include the deployed frontend origin in the backend WEB_ORIGINS list. Set SITE_URL to the canonical storefront origin for canonical and share metadata, or use VERCEL_PROJECT_PRODUCTION_URL. No database credentials belong here.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run npm run check. With the server running, set WEB_PORT to the actual port and run npm run test:showcase, npm run test:browser and npm run test:phase2 in a separate terminal. The last two require the Phase 2 API and fixtures.

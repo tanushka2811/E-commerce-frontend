@@ -1,0 +1,6 @@
+<svg viewBox="0 0 600 800" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="wash"><stop stop-color="#27445a"/><stop offset=".37" stop-color="#63839a"/><stop offset=".72" stop-color="#54768d"/><stop offset="1" stop-color="#25475f"/></linearGradient>
+<pattern id="weave" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="white" stroke-opacity=".14"/></pattern>
+<path id="leg" d="M300 82H174Q140 182 145 289L117 723L264 731L300 296Z"/>
+<g id="side"><use href="#leg" fill="url(#wash)"/><use href="#leg" fill="url(#weave)"/><path d="M175 108H300M241 108Q240 176 156 180M157 186Q243 185 247 110M186 110Q154 200 157 289L128 710M119 704L265 712M119 709L265 717M290 85V291L253 730" stroke="#d4b686" stroke-width="2" fill="none"/><rect x="215" y="79" width="12" height="44" fill="#325169"/></g></defs>
+<rect width="600" height="800" fill="#eae5db"/><use href="#side"/><use href="#side" transform="translate(600) scale(-1 1)"/><circle cx="300" cy="96" r="7" fill="#bb9668"/><path d="M324 112V220Q324 241 300 244" stroke="#ddbe91" fill="none" stroke-width="2"/></svg>
