@@ -12,7 +12,8 @@
     "test:browser": "node --env-file-if-exists=.env --import tsx scripts/browser.ts",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "test:phase2": "tsx scripts/phase2.ts",
-    "test:showcase": "tsx scripts/showcase.ts"
+    "test:showcase": "tsx scripts/showcase.ts",
+    "test:storefront": "tsx scripts/storefront.ts"
   },
   "dependencies": {
     "@fontsource-variable/bodoni-moda": "^5.3.1",

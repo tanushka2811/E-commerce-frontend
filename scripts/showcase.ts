@@ -48,7 +48,7 @@ async function check() {
     await page.getByRole("dialog").waitFor();
     await page.keyboard.press("Escape");
     await page.getByLabel("Next campaign").click();
-    await page.getByText("True blue,").waitFor();
+    await page.getByRole("heading", { name: "True Blue" }).waitFor();
     await page.getByLabel("Previous campaign").click();
     await page.locator(".prints").click();
     await page.getByText("02 / 03").waitFor();

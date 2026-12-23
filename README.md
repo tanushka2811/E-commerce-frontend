@@ -6,6 +6,14 @@ The homepage works independently. For [development inventory](http://localhost:3
 
 Run npm run check for lint, type checking, smoke tests and a production build. Run npm start after building. With both dev servers running, npm run test:browser checks the storefront and inventory using Edge. Set BROWSER_CHANNEL=chrome for Chrome.
 
+## Shopping pages
+
+The storefront links to /shop, /search, /products/[slug], /wishlist, /bag, /lookbook and /our-story. The catalogue supports shareable search, size and category filters with price sorting on the current page. Saved styles and the bag use local browser storage. The order summary is a preview and does not reserve stock, place orders or take payments.
+
+By default, the shop mixes published products with campaign samples. During an API outage it can show all nine samples. Set NEXT_PUBLIC_SAMPLE_STYLES=false before building to hide samples. The isolated /demo route always uses samples.
+
+Run npm run test:storefront with Next running and WEB_PORT set to the frontend port (default 3001). This Edge test simulates offline inventory and checks navigation, product details, filtering, mobile layouts, wishlist and bag persistence.
+
 ## Campaign preview
 
 Open /demo for the client presentation. It is a public, noindex page with nine sample looks defined in app/demo/samples.tsx. It never requests customer, inventory or catalogue data. Prices and size choices are examples. The live homepage at / continues to read the published API. Both routes use local editorial images. See PHOTOGRAPHY.md for sources.

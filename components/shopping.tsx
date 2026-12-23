@@ -14,6 +14,7 @@ type Line = Style & { option: VariantOption; quantity: number };
 type Basket = { lines: Line[]; saved: Style[] };
 const empty: Basket = { lines: [], saved: [] };
 type ShoppingState = Basket & {
+  demo: boolean;
   change: (style: Style, option: VariantOption, by: number) => void;
   toggle: (style: Style) => void;
   panel: string;
@@ -21,6 +22,7 @@ type ShoppingState = Basket & {
 };
 const Shopping = createContext<ShoppingState>({
   ...empty,
+  demo: false,
   panel: "",
   change() {},
   toggle() {},
@@ -46,11 +48,12 @@ function readBasket(raw: string | null): Basket {
 
 export function ShoppingProvider({
   children,
-  storageKey,
+  demo = false,
 }: {
   children: ReactNode;
-  storageKey: string;
+  demo?: boolean;
 }) {
+  const storageKey = demo ? "form-demo-v1" : "form-shop-v1";
   const [fallback, setFallback] = useState<string | null>(null);
   const [panel, open] = useState("");
   const raw = useSyncExternalStore(
@@ -93,7 +96,7 @@ export function ShoppingProvider({
     });
   }
   return (
-    <Shopping.Provider value={{ ...basket, change, toggle, panel, open }}>
+    <Shopping.Provider value={{ ...basket, change, toggle, panel, open, demo }}>
       {children}
     </Shopping.Provider>
   );

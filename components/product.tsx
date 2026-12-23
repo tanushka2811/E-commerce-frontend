@@ -4,6 +4,7 @@ import { useShopping } from "./shopping";
 import { Tilt } from "./tilt";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import Image from "next/image";
 import type { ProductSummary, VariantOption } from "../lib/contracts";
 import { useGetProductQuery } from "../lib/api";
@@ -149,6 +150,9 @@ const images: Record<string, string> = {
 export function productImage(slug: string, sampleImage?: string) {
   return sampleImage ? "/edit/" + sampleImage + ".webp" : images[slug];
 }
+export function productLink(slug: string, sampleImage?: string) {
+  return "/products/" + (sampleImage ? "preview-" : "") + slug;
+}
 export function ProductCard({
   item,
   preview = false,
@@ -164,6 +168,12 @@ export function ProductCard({
   const src = productImage(item.slug, sampleImage);
   const [visible, show] = useState(false);
   const shop = useShopping();
+  const href = productLink(item.slug, sampleImage);
+  const linked = !preview && !shop.demo;
+  function closePanel() {
+    shop.open("");
+    show(false);
+  }
   const liked = shop.saved.some((s) => s.item.id === item.id);
   function add(option: VariantOption) {
     shop.change({ item, sampleImage }, option, 1);
@@ -184,19 +194,18 @@ export function ProductCard({
           </button>
         )}
         <Tilt>
-          <DialogTrigger className="photo" aria-label={"Preview " + item.name}>
-            <span className="peek" aria-hidden="true">
-              +
-            </span>
+          <div className="photo">
+            <DialogTrigger className="peek" aria-label={"Preview " + item.name}>+</DialogTrigger>
+            {linked ? (
+              <Link className="card-target" href={href} onClick={closePanel} aria-label={"View " + item.name} />
+            ) : (
+              <DialogTrigger className="card-target" aria-label={"View " + item.name} />
+            )}
             {src && !failed && !preview ? (
               <Image
                 fill
                 src={src}
-                sizes={
-                  sampleImage
-                    ? "(max-width:680px) 93vw,(max-width:960px) 45vw,30vw"
-                    : "(max-width:680px) 93vw,45vw"
-                }
+                sizes="(max-width:960px) 46vw, 25vw"
                 alt={item.name}
                 onError={() => setFailed(true)}
               />
@@ -206,11 +215,11 @@ export function ProductCard({
             {!item.variants.some((v) => v.available) && (
               <Badge className="absolute left-4 top-4">Sold out</Badge>
             )}
-          </DialogTrigger>
+          </div>
         </Tilt>
         {category && <small>{category}</small>}
         <div className="line">
-          <h3>{item.name}</h3>
+          <h3>{linked ? <Link href={href} onClick={closePanel}>{item.name}</Link> : item.name}</h3>
           <Price paise={item.pricePaise} />
         </div>
         <p>
@@ -245,6 +254,7 @@ export function ProductCard({
             ) : (
               <Details slug={item.slug} onAdd={add} />
             )}
+            {linked && <Link className="underline-link" href={href} onClick={closePanel}>View product details</Link>}
           </div>
         </DialogContent>
       </Dialog>

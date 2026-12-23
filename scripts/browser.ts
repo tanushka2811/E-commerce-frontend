@@ -8,7 +8,7 @@ async function run() {
     const page = await browser.newPage();
     const base = "http://localhost:" + (process.env.WEB_PORT || 3000);
     await page.goto(base, { timeout: 90000 });
-    await page.getByRole("heading", { name: /Easy days/ }).waitFor();
+    await page.getByRole("heading", { name: /Summer Edit/ }).waitFor();
     for (const width of [360, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page
@@ -20,7 +20,8 @@ async function run() {
         ),
       );
       await page.locator(".cta").click();
-      assert(page.url().endsWith("#edit"));
+      await page.waitForURL("**/shop");
+      await page.getByRole("heading", {name: "Shop All"}).waitFor();
       await page.goto(base);
       console.log(width, "homepage passed");
     }

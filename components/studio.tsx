@@ -1,13 +1,14 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { RotateCw } from "lucide-react";
 const prints = [
   ["rail", "Natural fabrics on wooden hangers"],
   ["denim", "Indigo twill detail"],
   ["studio", "Studio rail in warm neutrals"],
 ];
-export function Studio() {
+export function Studio({ home = false }: { home?: boolean }) {
   const [front, set] = useState(0);
   return (
     <section id="story" className="studio">
@@ -23,7 +24,7 @@ export function Studio() {
           room through the shoulders, a straight leg and soft cotton against the
           skin.
         </p>
-        <a href="#edit">Return to the edit ↑</a>
+        {home ? <Link href="/our-story">Our story ↗</Link> : <a href="#edit">Return to the edit ↑</a>}
       </div>
       <button
         className="prints"

@@ -14,7 +14,7 @@ export function StoreProvider({
   const [store] = useState(makeStore);
   return (
     <Provider store={store}>
-      <ShoppingProvider storageKey={demo ? "form-demo-v1" : "form-shop-v1"}>
+      <ShoppingProvider demo={demo}>
         {children}
       </ShoppingProvider>
     </Provider>

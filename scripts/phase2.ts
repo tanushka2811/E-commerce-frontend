@@ -15,7 +15,7 @@ async function run() {
     page.on("request", (r) => {
       if (r.url().endsWith("/v1/store")) storeCalls++;
     });
-    await page.goto(base, { timeout: 60000 });
+    await page.goto(base + "/shop", { timeout: 60000 });
     await page.locator(".product").first().waitFor();
     assert.equal(storeCalls, 1);
     assert.equal(await page.locator(".product").count(), 9);
@@ -76,8 +76,8 @@ async function run() {
         await route.fulfill({ status: 503, json: {} });
       } else await route.continue();
     });
-    await page.goto(base, { waitUntil: "domcontentloaded" });
-    await page.locator("#edit").getByLabel("Loading collection").first().waitFor();
+    await page.goto(base + "/shop", { waitUntil: "domcontentloaded" });
+    await page.getByLabel("Loading collection").first().waitFor();
     await page.getByText("Retry store").waitFor();
     await page.getByText("Retry products").waitFor();
     offline = false;

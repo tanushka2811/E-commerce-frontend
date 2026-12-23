@@ -1,3 +1,4 @@
+export const includeStyles = process.env.NEXT_PUBLIC_SAMPLE_STYLES !== "false";
 const samples = [
   ["Tops", "Sunday Rib Tee", 1199, "Cotton jersey", "Chalk", "#f5f3ed", "tee"],
   [
@@ -92,3 +93,11 @@ export const styles = samples.map(
     };
   },
 );
+
+export const departments = includeStyles
+  ? [...new Set(styles.map((style) => style.category))]
+  : [];
+
+export function departmentLink(category: string) {
+  return "/shop?category=" + encodeURIComponent(category.toLowerCase());
+}

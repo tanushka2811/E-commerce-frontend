@@ -7,7 +7,9 @@ import { Header } from "../components/shell";
 const html = renderToStaticMarkup(
   React.createElement(StoreProvider, null, React.createElement(Header)),
 );
-assert.match(html, /Summer Edit/);
+assert.match(html, /New Arrivals/);
+assert.match(html, /href="\/search"/);
+assert.match(html, /href="\/lookbook"/);
 assert.match(
   renderToStaticMarkup(React.createElement(Price, { paise: 99900 })),
   /999/,

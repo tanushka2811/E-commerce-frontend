@@ -4,6 +4,7 @@ import "@fontsource-variable/bodoni-moda/wght-italic.css";
 import "./globals.css";
 import "./editorial.css";
 import "./shop.css";
+import "./storefront.css";
 import type { Metadata } from "next";
 const url =
   process.env.SITE_URL ||
@@ -19,7 +20,6 @@ export const metadata: Metadata = {
   ...(url
     ? {
         metadataBase: new URL(url),
-        alternates: { canonical: "/" },
         openGraph: {
           type: "website",
           title,
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN">
+    <html lang="en-IN" data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );

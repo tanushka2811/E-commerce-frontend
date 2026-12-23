@@ -1,6 +1,8 @@
 "use client";
 import Image from "next/image";
-import { ArrowRight, ArrowLeft, ArrowDownRight, Plus } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ArrowLeft, Plus } from "lucide-react";
+import { includeStyles, styles } from "../lib/styles";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -17,10 +19,12 @@ import { useShopping } from "./shopping";
 function Outfit() {
   const { panel, open } = useShopping();
   const visible = panel === "Outfit";
-  const { data, isError } = useGetProductsQuery({}, { skip: !visible });
-  const pieces = data?.items.filter((item) =>
-    ["everyday-tee", "straight-jean"].includes(item.slug),
-  );
+  const { data, isError, refetch } = useGetProductsQuery({}, { skip: !visible });
+  const pieces = isError && includeStyles
+    ? styles.filter(({ item }) => ["tee", "jeans"].includes(item.id))
+    : data?.items.filter((item) =>
+        ["everyday-tee", "straight-jean"].includes(item.slug),
+      ).map((item) => ({ item }));
   return (
     <Sheet open={visible} onOpenChange={(v) => open(v ? "Outfit" : "")}>
       <SheetTrigger className="shop-spot">
@@ -30,13 +34,14 @@ function Outfit() {
       <SheetContent className="drawer p-6">
         <SheetTitle>Shop the look</SheetTitle>
         <SheetDescription>
-          {isError || pieces?.length === 0
+          {(isError && !includeStyles) || pieces?.length === 0
             ? "These pieces are currently unavailable."
-            : "Cotton and denim for summer."}
+            : isError ? "Preview styles. Live inventory is offline." : "Cotton and denim for summer."}
         </SheetDescription>
         {!data && !isError && <p role="status">Loading styles...</p>}
-        {pieces?.map((item) => (
-          <ProductCard key={item.id} item={item} />
+        {isError && <button onClick={() => refetch()}>Retry products</button>}
+        {pieces?.map((style) => (
+          <ProductCard key={style.item.id} {...style} />
         ))}
       </SheetContent>
     </Sheet>
@@ -47,26 +52,32 @@ const slides = [
   {
     image: "summer",
     alt: "Cotton tee and blue jeans in late afternoon sunlight",
-    lead: "Easy days,",
-    accent: "well dressed.",
-    label: "The summer edit",
-    action: "Discover the edit",
+    lead: "Summer",
+    accent: "Edit",
+    label: "Spring / Summer 2026",
+    description: "Light layers, soft cotton and sun-washed denim.",
+    action: "Shop the edit",
+    href: "/shop",
   },
   {
     image: "denim",
     alt: "A close look at indigo denim and contrasting seams",
-    lead: "True blue,",
-    accent: "worn in.",
+    lead: "True",
+    accent: "Blue",
     label: "The denim study",
-    action: "Explore the collection",
+    description: "Straight cuts and faded indigo, from jacket to jean.",
+    action: "Explore denim",
+    href: "/shop?category=denim",
   },
   {
     image: "studio",
     alt: "A rail of cotton and linen pieces in natural tones",
-    lead: "Fewer pieces,",
-    accent: "more ways.",
+    lead: "Our",
+    accent: "Story",
     label: "Inside the studio",
+    description: "How a favourite tee became a summer wardrobe.",
     action: "Read our story",
+    href: "/our-story",
   },
 ];
 export function Campaign({ demo = false }: { demo?: boolean }) {
@@ -94,7 +105,7 @@ export function Campaign({ demo = false }: { demo?: boolean }) {
             duration: 1.35,
             ease: "power2.out",
           });
-          gsap.from(".copy h1 span", {
+          gsap.from(".copy h1", {
             rotationX: -40,
             y: 24,
             opacity: 0,
@@ -153,40 +164,34 @@ export function Campaign({ demo = false }: { demo?: boolean }) {
         <Image
           src={"/edit/" + slide.image + ".webp"}
           fill
-          sizes="100vw"
+          sizes="(max-width: 680px) 130svh, (max-width: 960px) 125vw, 100vw"
           preload={index === 0}
           alt={slide.alt}
         />
       </div>
       <div className="copy" aria-live="polite">
         <p className="eyebrow">
-          <span /> {slide.label} &nbsp; / &nbsp; 0{index + 1}
+          <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+            {Array.from({ length: 24 }, (_, i) => (
+              <path key={i} d={i % 2 ? "M16 4v6" : "M16 0v10"} stroke="currentColor" transform={`rotate(${i * 15} 16 16)`} />
+            ))}
+          </svg>
+          {slide.label}
         </p>
         <h1>
-          <span>{slide.lead} </span>
-          <span>
-            <i>{slide.accent}</i>
-          </span>
+          {slide.lead} <i>{slide.accent}</i>
         </h1>
-        <a className="cta" href={index === 2 ? "#story" : "#edit"}>
-          {slide.action}
-          <ArrowDownRight size={19} />
-        </a>
+        <p className="campaign-description">{slide.description}</p>
+        <div className="campaign-links">
+          <Link className="cta" href={demo ? (index === 2 ? "#story" : "#edit") : slide.href}>
+            {demo && index === 1 ? "Shop the edit" : slide.action}
+            <ArrowRight size={19} strokeWidth={1.5} />
+          </Link>
+          <Link className="underline-link" href={demo ? "#lookbook" : "/lookbook"}>View lookbook</Link>
+        </div>
       </div>
       {index === 0 && !demo && <Outfit />}
       <div className="reel">
-        <div className="frames">
-          {slides.map((s, i) => (
-            <button
-              key={s.label}
-              onClick={() => setIndex(i)}
-              aria-label={s.label}
-              aria-current={i === index ? "true" : undefined}
-            >
-              0{i + 1}
-            </button>
-          ))}
-        </div>
         <div className="arrows">
           <button aria-label="Previous campaign" onClick={() => step(-1)}>
             <ArrowLeft />
@@ -194,6 +199,14 @@ export function Campaign({ demo = false }: { demo?: boolean }) {
           <button aria-label="Next campaign" onClick={() => step(1)}>
             <ArrowRight />
           </button>
+        </div>
+        <div className="progress-rail">
+          0{index + 1}
+          <div>{slides.map((s, i) => (
+            <button key={s.label} onClick={() => setIndex(i)}
+              aria-label={s.label} aria-current={i === index ? "true" : undefined} />
+          ))}</div>
+          0{slides.length}
         </div>
       </div>
     </section>
