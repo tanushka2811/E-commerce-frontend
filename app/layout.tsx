@@ -5,6 +5,7 @@ import "./globals.css";
 import "./editorial.css";
 import "./shop.css";
 import "./storefront.css";
+import "./experience.css";
 import type { Metadata } from "next";
 const url =
   process.env.SITE_URL ||

@@ -24,8 +24,8 @@ const samples = [
     "Indigo Straight",
     2890,
     "Cotton denim",
-    "Indigo",
-    "#354455",
+    "Faded indigo",
+    "#a3b5d0",
     "jeans",
   ],
   [
@@ -44,7 +44,7 @@ const samples = [
     3690,
     "Lined denim",
     "Stonewash",
-    "#93aaba",
+    "#3d6a8c",
     "jacket",
   ],
   [
@@ -97,6 +97,19 @@ export const styles = samples.map(
 export const departments = includeStyles
   ? [...new Set(styles.map((style) => style.category))]
   : [];
+
+// Falls back to the campaign photo for departments added later.
+const departmentPhotos: Record<string, string> = {
+  Tops: "tee",
+  Dresses: "sky",
+  Layers: "tailor",
+  Denim: "jeans",
+};
+export function departmentPhoto(category: string) {
+  return departmentPhotos[category]
+    ? "/edit/shop/" + departmentPhotos[category] + ".webp"
+    : "/edit/rail.webp";
+}
 
 export function departmentLink(category: string) {
   return "/shop?category=" + encodeURIComponent(category.toLowerCase());

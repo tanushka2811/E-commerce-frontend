@@ -23,9 +23,9 @@ export function Tilt({ children }: { children: React.ReactNode }) {
           y = (e.clientY - r.top) / r.height;
         plane.style.transform =
           "rotateX(" +
-          (0.5 - y) * 10 +
+          (0.5 - y) * 5 +
           "deg) rotateY(" +
-          (x - 0.5) * 12 +
+          (x - 0.5) * 6 +
           "deg) translateZ(9px)";
         plane.style.setProperty("--light", x * 100 + "% " + y * 100 + "%");
       });

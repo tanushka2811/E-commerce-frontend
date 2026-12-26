@@ -8,7 +8,7 @@ import {
   Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription, SheetClose,
 } from "./ui/sheet";
 import { useGetStoreQuery } from "../lib/api";
-import { departments, departmentLink } from "../lib/styles";
+import { departments, departmentLink, departmentPhoto } from "../lib/styles";
 import { useShopping } from "./shopping";
 import { ProductCard, Price, productImage, productLink } from "./product";
 
@@ -155,7 +155,12 @@ export function Header({ demo = false }: { demo?: boolean } = {}) {
               <DropdownMenu.Portal>
                 <DropdownMenu.Content className="shop-menu" align="start" sideOffset={10}>
                   {categories.map(([href, label]) => (
-                    <DropdownMenu.Item key={href} asChild><Link href={href}>{label}</Link></DropdownMenu.Item>
+                    <DropdownMenu.Item key={href} asChild>
+                      <Link href={href}>
+                        <span><Image src={departmentPhoto(label)} alt="" fill sizes="180px" /></span>
+                        {label}
+                      </Link>
+                    </DropdownMenu.Item>
                   ))}
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>

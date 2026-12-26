@@ -5,8 +5,8 @@ import Link from "next/link";
 import { RotateCw } from "lucide-react";
 const prints = [
   ["rail", "Natural fabrics on wooden hangers"],
-  ["denim", "Indigo twill detail"],
-  ["studio", "Studio rail in warm neutrals"],
+  ["studioblue", "White ribbed top and pale blue jeans"],
+  ["chair", "Wide-leg jeans and a brown jacket in the studio"],
 ];
 export function Studio({ home = false }: { home?: boolean }) {
   const [front, set] = useState(0);

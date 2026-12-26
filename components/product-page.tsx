@@ -7,7 +7,7 @@ import { Heart, ArrowUpRight } from "lucide-react";
 import { includeStyles, styles, departmentLink } from "@/lib/styles";
 import { useGetProductQuery } from "@/lib/api";
 import { useShopping } from "./shopping";
-import { Price, productImage, SizePicker } from "./product";
+import { detailImage, MorphPhoto, Price, ProductCard, productImage, SizePicker } from "./product";
 
 export function ProductPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -29,6 +29,13 @@ export function ProductPage() {
   }
   const style = { item, sampleImage: sample?.sampleImage };
   const src = productImage(item.slug, style.sampleImage);
+  const photo = src && <Image src={src} alt={item.name} fill preload sizes="(max-width:760px) 100vw, 50vw" />;
+  // Same category first, then the rest of the edit.
+  const related = sample
+    ? styles.filter((s) => s !== sample)
+        .sort((a, b) => Number(b.category === sample.category) - Number(a.category === sample.category))
+        .slice(0, 4)
+    : [];
   const liked = shop.saved.some((row) => row.item.id === item.id);
   return (
     <main className="wrap detail-page">
@@ -38,8 +45,15 @@ export function ProductPage() {
         <span>{item.name}</span>
       </nav>
       <div className="detail-layout">
-        <div className="product-image">
-          {src ? <Image src={src} alt={item.name} fill preload sizes="(max-width:760px) 100vw, 50vw" /> : "Image unavailable"}
+        <div className="gallery">
+          <div className="product-image">
+            {photo ? <MorphPhoto id={item.id}>{photo}</MorphPhoto> : "Image unavailable"}
+          </div>
+          {src && (
+            <div className="product-closeup">
+              <Image src={detailImage(src)} alt={"Close-up of " + item.name} fill sizes="(max-width:760px) 100vw, 50vw" />
+            </div>
+          )}
         </div>
         <section key={slug}>
           <p className="eyebrow">{sample ? "Collection preview" : "Summer Edit"}</p>
@@ -65,6 +79,17 @@ export function ProductPage() {
           <Link className="underline-link" href="/lookbook">Explore the lookbook <ArrowUpRight size={16} /></Link>
         </section>
       </div>
+      {related.length > 0 && (
+        <section className="related">
+          <div className="section-heading">
+            <h2>Wear it <i>with</i></h2>
+            <Link className="underline-link" href="/shop">View all <ArrowUpRight size={17} /></Link>
+          </div>
+          <div className="gridlooks">
+            {related.map((s) => <ProductCard key={s.item.id} {...s} />)}
+          </div>
+        </section>
+      )}
     </main>
   );
 }

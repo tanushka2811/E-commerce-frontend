@@ -1,9 +1,9 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowLeft, Plus } from "lucide-react";
+import { ArrowRight, ArrowLeft, Pause, Play, Plus } from "lucide-react";
 import { includeStyles, styles } from "../lib/styles";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 import {
   Sheet,
@@ -15,6 +15,7 @@ import {
 import { useGetProductsQuery } from "../lib/api";
 import { ProductCard } from "./product";
 import { useShopping } from "./shopping";
+import { slides } from "./campaign-slides";
 
 function Outfit() {
   const { panel, open } = useShopping();
@@ -48,46 +49,35 @@ function Outfit() {
   );
 }
 
-const slides = [
-  {
-    image: "summer",
-    alt: "Cotton tee and blue jeans in late afternoon sunlight",
-    lead: "Summer",
-    accent: "Edit",
-    label: "Spring / Summer 2026",
-    description: "Light layers, soft cotton and sun-washed denim.",
-    action: "Shop the edit",
-    href: "/shop",
-  },
-  {
-    image: "denim",
-    alt: "A close look at indigo denim and contrasting seams",
-    lead: "True",
-    accent: "Blue",
-    label: "The denim study",
-    description: "Straight cuts and faded indigo, from jacket to jean.",
-    action: "Explore denim",
-    href: "/shop?category=denim",
-  },
-  {
-    image: "studio",
-    alt: "A rail of cotton and linen pieces in natural tones",
-    lead: "Our",
-    accent: "Story",
-    label: "Inside the studio",
-    description: "How a favourite tee became a summer wardrobe.",
-    action: "Read our story",
-    href: "/our-story",
-  },
-];
 export function Campaign({ demo = false }: { demo?: boolean }) {
   const [index, setIndex] = useState(0);
+  const [previous, setPrevious] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(true);
+  const [held, setHeld] = useState(false);
+  // False until mounted, so the timer cannot finish before React is listening.
+  const [onScreen, setOnScreen] = useState(false);
   const frame = useRef<HTMLElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
+  const { panel } = useShopping();
   const slide = slides[index];
-  function step(by: number) {
-    setIndex((i) => (i + by + slides.length) % slides.length);
+  const running = playing && !held && onScreen && !panel;
+  function go(next: number) {
+    if (next === index) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setPrevious(still ? null : index);
+    setIndex(next);
   }
+  function step(by: number) {
+    go((index + by + slides.length) % slides.length);
+  }
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => setOnScreen(entry.isIntersecting),
+      { threshold: 0.4 },
+    );
+    observer.observe(frame.current!);
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     const el = frame.current!;
     const media = window.matchMedia("(prefers-reduced-motion: no-preference)");
@@ -95,33 +85,19 @@ export function Campaign({ demo = false }: { demo?: boolean }) {
     let disposed = false;
     function run() {
       cleanup();
+      cleanup = () => {};
       if (!media.matches) return;
       void import("gsap").then(({ gsap }) => {
         if (disposed || !media.matches) return;
-        const photo = el.querySelector(".film");
         const ctx = gsap.context(() => {
-          gsap.from(".film img", {
-            scale: 1.065,
-            duration: 1.35,
-            ease: "power2.out",
-          });
-          gsap.from(".copy h1", {
-            rotationX: -40,
-            y: 24,
-            opacity: 0,
-            transformOrigin: "bottom center",
-            duration: 0.83,
-            stagger: 0.09,
-            ease: "power3.out",
-          });
-          const follow = gsap.quickTo(photo, "y", {
+          const follow = gsap.quickTo(".films", "y", {
             duration: 0.46,
             ease: "power2.out",
           });
           const scroll = () => {
             const r = el.getBoundingClientRect();
             if (r.bottom > 0 && r.top < innerHeight)
-              follow(Math.min(r.height * 0.14, Math.max(0, -r.top * 0.16)));
+              follow(Math.min(r.height * 0.2, Math.max(0, -r.top * 0.24)));
           };
           scroll();
           window.addEventListener("scroll", scroll, { passive: true });
@@ -137,13 +113,15 @@ export function Campaign({ demo = false }: { demo?: boolean }) {
       cleanup();
       media.removeEventListener("change", run);
     };
-  }, [index]);
+  }, []);
   return (
     <section
       className={"hero campaign scene" + index}
       ref={frame}
       aria-label="Campaign highlights"
       aria-roledescription="carousel"
+      onFocus={(e) => setHeld(e.target.matches(":focus-visible"))}
+      onBlur={() => setHeld(false)}
       onTouchStart={(e) => {
         start.current =
           e.touches.length === 1
@@ -160,16 +138,32 @@ export function Campaign({ demo = false }: { demo?: boolean }) {
         start.current = null;
       }}
     >
-      <div className="film" key={slide.image}>
-        <Image
-          src={"/edit/" + slide.image + ".webp"}
-          fill
-          sizes="(max-width: 680px) 130svh, (max-width: 960px) 125vw, 100vw"
-          preload={index === 0}
-          alt={slide.alt}
-        />
+      <div className="films">
+        {slides.map((s, i) => {
+          if (i !== index && i !== previous) return null;
+          const current = i === index;
+          return (
+            <div
+              key={s.image}
+              className={"film film-" + s.image + (current ? (previous === null ? "" : " arriving") : " leaving")}
+              aria-hidden={!current}
+              onAnimationEnd={(e) => {
+                if (e.animationName === "wipe") setPrevious(null);
+              }}
+            >
+              <Image
+                src={"/edit/" + s.image + ".webp"}
+                fill
+                sizes="(max-width: 680px) 160svh, (max-width: 960px) 125vw, 100vw"
+                preload={i === 0}
+                alt={current ? s.alt : ""}
+              />
+            </div>
+          );
+        })}
       </div>
-      <div className="copy" aria-live="polite">
+      <div className="copy" aria-live={running ? "off" : "polite"}>
+        <Fragment key={index}>
         <p className="eyebrow">
           <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
             {Array.from({ length: 24 }, (_, i) => (
@@ -179,7 +173,8 @@ export function Campaign({ demo = false }: { demo?: boolean }) {
           {slide.label}
         </p>
         <h1>
-          {slide.lead} <i>{slide.accent}</i>
+          <span className="word"><b>{slide.lead}</b></span>{" "}
+          <span className="word"><i>{slide.accent}</i></span>
         </h1>
         <p className="campaign-description">{slide.description}</p>
         <div className="campaign-links">
@@ -189,6 +184,7 @@ export function Campaign({ demo = false }: { demo?: boolean }) {
           </Link>
           <Link className="underline-link" href={demo ? "#lookbook" : "/lookbook"}>View lookbook</Link>
         </div>
+        </Fragment>
       </div>
       {index === 0 && !demo && <Outfit />}
       <div className="reel">
@@ -200,13 +196,20 @@ export function Campaign({ demo = false }: { demo?: boolean }) {
             <ArrowRight />
           </button>
         </div>
-        <div className="progress-rail">
+        <div className={"progress-rail" + (running ? " running" : "")}>
           0{index + 1}
           <div>{slides.map((s, i) => (
-            <button key={s.label} onClick={() => setIndex(i)}
-              aria-label={s.label} aria-current={i === index ? "true" : undefined} />
+            <button key={s.label} onClick={() => go(i)}
+              aria-label={s.label} aria-current={i === index ? "true" : undefined}>
+              {/* The fill animation doubles as the autoplay timer. */}
+              {i === index && playing && <span onAnimationEnd={() => step(1)} />}
+            </button>
           ))}</div>
           0{slides.length}
+          <button className="autoplay" aria-label={playing ? "Pause slideshow" : "Play slideshow"}
+            onClick={() => setPlaying(!playing)}>
+            {playing ? <Pause size={14} /> : <Play size={14} />}
+          </button>
         </div>
       </div>
     </section>

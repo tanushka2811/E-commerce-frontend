@@ -62,8 +62,8 @@ export function DemoEdit() {
       </div>
       <div className="postcard" id="lookbook">
         <Image
-          src="/edit/coast.webp"
-          alt="Floral dress on a sunlit jetty"
+          src="/edit/field.webp"
+          alt="A pale blue dress in a golden wheat field"
           fill
           sizes="92vw"
         />

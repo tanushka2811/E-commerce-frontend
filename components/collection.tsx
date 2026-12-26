@@ -5,7 +5,7 @@ import Image from "next/image";
 import { ArrowUpRight, Search } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useGetProductsQuery, useGetCategoriesQuery } from "../lib/api";
-import { departments, departmentLink, styles, includeStyles } from "../lib/styles";
+import { departments, departmentLink, departmentPhoto, styles, includeStyles } from "../lib/styles";
 import { ProductCard } from "./product";
 import { Button } from "./ui/button";
 import { Skeleton } from "./ui/skeleton";
@@ -28,22 +28,28 @@ export function Loading() {
 const looks = [
   ["Dresses", "coast", "Seaside florals"],
   ["Layers", "tailor", "Soft tailoring"],
-  ["Denim", "jacket", "Off-duty denim"],
+  ["Denim", "indigo", "Head-to-toe denim"],
+  ["Tops", "stripes", "Easy knits"],
 ];
 
 export function Lookbook() {
   if (!includeStyles) return null;
   return (
     <section className="lookbook selection" id="lookbook">
-      <p className="eyebrow">Shop by category</p>
-      <h2>Ways to <i>wear it.</i></h2>
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">Shop by category</p>
+          <h2>Ways to <i>wear it.</i></h2>
+        </div>
+        <Link className="underline-link" href="/lookbook">See the lookbook <ArrowUpRight size={17} /></Link>
+      </div>
       <div className="looks">
         {looks.map(([category, photo, label]) => (
           <Link key={category} href={departmentLink(category)}>
-            <Image fill sizes="(max-width:680px) 84vw, 33vw"
+            <Image fill sizes="(max-width:680px) 84vw, 50vw"
               src={"/edit/" + photo + ".webp"} alt={label} />
             <span><small>Shop {category}</small>{label}</span>
-            <ArrowUpRight />
+            <span className="look-arrow"><ArrowUpRight /></span>
           </Link>
         ))}
       </div>
@@ -59,10 +65,18 @@ function samples(offline: boolean) {
   ) : [];
 }
 
-function Cards({ rows }: { rows: Style[] }) {
+function Cards({ rows, promo = false }: { rows: Style[]; promo?: boolean }) {
   return (
     <div className="gridlooks">
-      {rows.map((style) => <ProductCard key={style.item.id} {...style} />)}
+      {rows.map((style) => <ProductCard key={style.item.id} morph {...style} />)}
+      {/* Fills whatever is left of the last row at two or four columns. */}
+      {promo && (
+        <Link className="grid-promo" href="/lookbook" data-four={rows.length % 4} data-two={rows.length % 2}>
+          <Image src="/edit/field.webp" alt="" fill sizes="(max-width:960px) 50vw, 75vw" />
+          <span><small>The lookbook</small>See how we wear it</span>
+          <span className="look-arrow"><ArrowUpRight /></span>
+        </Link>
+      )}
     </div>
   );
 }
@@ -137,6 +151,19 @@ export function Collection({ search = false }: { search?: boolean }) {
     <main className="wrap page catalogue">
       <p className="eyebrow">FORM / 01 &nbsp; — &nbsp; Summer Edit</p>
       <h1>{search ? "Search" : choices.get(category) || "Shop All"}</h1>
+      {!search && departments.length > 0 && (
+        <div className="category-chips" role="group" aria-label="Quick categories">
+          <button aria-pressed={!category} onClick={() => update({ category: "" })}>
+            <span><Image src="/edit/rail.webp" alt="" fill sizes="56px" /></span>All
+          </button>
+          {departments.map((name) => (
+            <button key={name} aria-pressed={category === name.toLowerCase()}
+              onClick={() => update({ category: name.toLowerCase() })}>
+              <span><Image src={departmentPhoto(name)} alt="" fill sizes="56px" /></span>{name}
+            </button>
+          ))}
+        </div>
+      )}
       <form className="filters" key={params.toString()}
         onSubmit={(event) => {
           event.preventDefault();
@@ -172,7 +199,9 @@ export function Collection({ search = false }: { search?: boolean }) {
           <option value="high">Price high to low</option>
         </select>
       </div>
-      {!data && !isError ? <Loading /> : rows.length ? <Cards rows={rows} /> : (
+      {!data && !isError ? <Loading /> : rows.length ? (
+        <Cards rows={rows} promo={!search && !q && !size && !category && !data?.nextCursor} />
+      ) : (
         <div className="empty-state">
           <h2>{isError && !includeStyles ? "Collection unavailable" : "No matching styles"}</h2>
           <Link className="underline-link" href={pathname}>Clear filters</Link>

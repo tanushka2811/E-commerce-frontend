@@ -3,7 +3,7 @@ import { Heart } from "lucide-react";
 import { useShopping } from "./shopping";
 import { Tilt } from "./tilt";
 
-import React, { useState } from "react";
+import React, { useState, ViewTransition } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import type { ProductSummary, VariantOption } from "../lib/contracts";
@@ -144,11 +144,48 @@ function Details({
   );
 }
 const images: Record<string, string> = {
-  "everyday-tee": "/edit/tee.webp",
-  "straight-jean": "/edit/jeans.webp",
+  "everyday-tee": "/edit/shop/tee.webp",
+  "straight-jean": "/edit/shop/jeans.webp",
 };
 export function productImage(slug: string, sampleImage?: string) {
-  return sampleImage ? "/edit/" + sampleImage + ".webp" : images[slug];
+  return sampleImage ? "/edit/shop/" + sampleImage + ".webp" : images[slug];
+}
+// Every product photo has a close-up cropped from the same shot.
+export function detailImage(src: string) {
+  return src.replace(".webp", "-detail.webp");
+}
+export function MorphPhoto({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <ViewTransition name={"photo-" + id} share="morph" default="none">
+      {children}
+    </ViewTransition>
+  );
+}
+function QuickSizes({
+  item,
+  onAdd,
+}: {
+  item: ProductSummary;
+  onAdd: (option: VariantOption) => void;
+}) {
+  if (new Set(item.variants.map((v) => v.colour)).size > 1) return null;
+  return (
+    <div className="quick-sizes" role="group" aria-label={"Quick add " + item.name}>
+      <span aria-hidden="true">Quick add</span>
+      <div>
+        {item.variants.map((v) => (
+          <button
+            key={v.id}
+            disabled={!v.available}
+            aria-label={"Add " + item.name + ", size " + v.size}
+            onClick={() => onAdd(v)}
+          >
+            {v.size}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 export function productLink(slug: string, sampleImage?: string) {
   return "/products/" + (sampleImage ? "preview-" : "") + slug;
@@ -158,9 +195,12 @@ export function ProductCard({
   preview = false,
   sampleImage,
   category,
+  morph = false,
 }: {
   item: ProductSummary;
   preview?: boolean;
+  // Names must be unique on a page, so only the main grid opts in.
+  morph?: boolean;
   sampleImage?: string;
   category?: string;
 }) {
@@ -180,6 +220,15 @@ export function ProductCard({
     show(false);
     shop.open("Your bag");
   }
+  const photo = src && (
+    <Image
+      fill
+      src={src}
+      sizes="(max-width:960px) 46vw, 25vw"
+      alt={item.name}
+      onError={() => setFailed(true)}
+    />
+  );
   return (
     <article className="product">
       <Dialog open={visible} onOpenChange={show}>
@@ -202,13 +251,17 @@ export function ProductCard({
               <DialogTrigger className="card-target" aria-label={"View " + item.name} />
             )}
             {src && !failed && !preview ? (
-              <Image
-                fill
-                src={src}
-                sizes="(max-width:960px) 46vw, 25vw"
-                alt={item.name}
-                onError={() => setFailed(true)}
-              />
+              <>
+                {morph ? <MorphPhoto id={item.id}>{photo}</MorphPhoto> : photo}
+                <Image
+                  fill
+                  className="closeup"
+                  src={detailImage(src)}
+                  sizes="(max-width:960px) 46vw, 25vw"
+                  alt=""
+                />
+                <QuickSizes item={item} onAdd={add} />
+              </>
             ) : (
               <span>Image unavailable</span>
             )}
@@ -237,8 +290,8 @@ export function ProductCard({
               className="detail-photo"
               src={src}
               alt={item.name}
-              width={360}
-              height={480}
+              width={600}
+              height={800}
             />
           )}
           <div className="detail-info">

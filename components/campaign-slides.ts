@@ -1,0 +1,32 @@
+export const slides = [
+  {
+    image: "summer",
+    alt: "Cotton tee and blue jeans in late afternoon sunlight",
+    lead: "Summer",
+    accent: "Edit",
+    label: "Spring / Summer 2026",
+    description: "Light layers, soft cotton and sun-washed denim.",
+    action: "Shop the edit",
+    href: "/shop",
+  },
+  {
+    image: "blue",
+    alt: "A blue denim jacket worn open against corrugated steel",
+    lead: "True",
+    accent: "Blue",
+    label: "The denim study",
+    description: "Straight cuts and faded indigo, from jacket to jean.",
+    action: "Explore denim",
+    href: "/shop?category=denim",
+  },
+  {
+    image: "studio",
+    alt: "A rail of cotton and linen pieces in natural tones",
+    lead: "Our",
+    accent: "Story",
+    label: "Inside the studio",
+    description: "How a favourite tee became a summer wardrobe.",
+    action: "Read our story",
+    href: "/our-story",
+  },
+];
